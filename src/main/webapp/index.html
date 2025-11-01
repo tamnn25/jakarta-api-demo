@@ -14,14 +14,15 @@
 
     <table class="table table-bordered" id="userTable">
       <thead class="table-dark">
-        <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr>
       </thead>
       <tbody></tbody>
     </table>
 
     <hr>
-    <h4>Add User</h4>
-    <form id="addUserForm" class="row g-2">
+    <h4 id="formTitle">Add User</h4>
+    <form id="userForm" class="row g-2">
+      <input type="hidden" id="userId">
       <div class="col-md-4">
         <input type="text" id="name" class="form-control" placeholder="Name" required>
       </div>
@@ -29,7 +30,8 @@
         <input type="email" id="email" class="form-control" placeholder="Email" required>
       </div>
       <div class="col-md-4">
-        <button class="btn btn-success" type="submit">Add</button>
+        <button class="btn btn-success" type="submit">Save</button>
+        <button id="cancelEdit" class="btn btn-secondary" type="button" style="display:none;">Cancel</button>
       </div>
     </form>
 
@@ -40,38 +42,108 @@
   <script>
     const API_URL = 'api/users';
 
+    // Load all users
     function loadUsers() {
       $.get(API_URL, function(users) {
         const tbody = $('#userTable tbody').empty();
         users.forEach(u => {
-          tbody.append(`<tr><td>${u.id}</td><td>${u.name}</td><td>${u.email}</td></tr>`);
+          tbody.append(`
+            <tr>
+              <td>${u.id}</td>
+              <td>${u.name}</td>
+              <td>${u.email}</td>
+              <td>
+                <button class="btn btn-sm btn-warning" onclick="editUser(${u.id}, '${u.name}', '${u.email}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+              </td>
+            </tr>
+          `);
         });
       });
     }
 
     $('#loadUsers').on('click', loadUsers);
 
-    $('#addUserForm').on('submit', function(e) {
+    // Add or Update user
+    $('#userForm').on('submit', function(e) {
       e.preventDefault();
-      const user = {
-        name: $('#name').val(),
-        email: $('#email').val()
-      };
+      const id = $('#userId').val();
+      const user = { name: $('#name').val(), email: $('#email').val() };
+
+      if (id) {
+        // Update
+        $.ajax({
+          url: `${API_URL}/${id}`,
+          method: 'PUT',
+          contentType: 'application/json',
+          data: JSON.stringify(user),
+          success: function() {
+            $('#msg').html('<div class="alert alert-success">User updated!</div>');
+            resetForm();
+            loadUsers();
+          },
+          error: function(xhr) {
+            $('#msg').html('<div class="alert alert-danger">Failed to update user: ' + xhr.responseText + '</div>');
+          }
+        });
+      } else {
+        // Create
+        $.ajax({
+          url: API_URL,
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(user),
+          success: function() {
+            $('#msg').html('<div class="alert alert-success">User added!</div>');
+            resetForm();
+            loadUsers();
+          },
+          error: function(xhr) {
+            $('#msg').html('<div class="alert alert-danger">Failed to add user: ' + xhr.responseText + '</div>');
+          }
+        });
+      }
+    });
+
+    // Edit user
+    function editUser(id, name, email) {
+      $('#userId').val(id);
+      $('#name').val(name);
+      $('#email').val(email);
+      $('#formTitle').text('Edit User');
+      $('#cancelEdit').show();
+    }
+
+    $('#cancelEdit').on('click', function() {
+      resetForm();
+    });
+
+    function resetForm() {
+      $('#userId').val('');
+      $('#name').val('');
+      $('#email').val('');
+      $('#formTitle').text('Add User');
+      $('#cancelEdit').hide();
+    }
+
+    // Delete user
+    function deleteUser(id) {
+      if (!confirm('Are you sure you want to delete this user?')) return;
       $.ajax({
-        url: API_URL,
-        method: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify(user),
+        url: `${API_URL}/${id}`,
+        method: 'DELETE',
         success: function() {
-          $('#msg').html('<div class="alert alert-success">User added!</div>');
+          $('#msg').html('<div class="alert alert-success">User deleted!</div>');
           loadUsers();
-          $('#addUserForm')[0].reset();
         },
-        error: function() {
-          $('#msg').html('<div class="alert alert-danger">Failed to add user.</div>');
+        error: function(xhr) {
+          $('#msg').html('<div class="alert alert-danger">Failed to delete user: ' + xhr.responseText + '</div>');
         }
       });
-    });
+    }
+
+    // Initial load
+    $(document).ready(loadUsers);
   </script>
 </body>
 </html>
