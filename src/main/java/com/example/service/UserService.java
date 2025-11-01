@@ -28,4 +28,18 @@ public class UserService {
     public UserDTO updateUser(int id, UserDTO user) {
         return dao.update(id, user);
     }
+
+    public UserDTO register(UserDTO user) {
+        // DAO will hash password
+        return dao.add(user);
+    }
+
+    public UserDTO login(String email, String password) {
+        if (dao.authenticate(email, password)) {
+            UserDTO user = dao.getByEmail(email);
+            user.setPassword(null); // don't expose password
+            return user;
+        }
+        return null;
+    }
 }

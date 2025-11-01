@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Attendance</title>
+  <link href="../common/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../common/css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container mt-5">
+    <h1 class="mb-4 text-center">Attendance Management</h1>
+
+    <table class="table table-bordered" id="attendanceTable">
+      <thead class="table-dark">
+        <tr><th>ID</th><th>Name</th><th>Date</th><th>Status</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="../common/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../common/js/common.js"></script>
+  <script>
+    const API_URL = '../api/attendance';
+
+    $(document).ready(function() {
+      $.get(API_URL, function(records) {
+        const tbody = $('#attendanceTable tbody').empty();
+        records.forEach(r => {
+          tbody.append(`
+            <tr>
+              <td>${r.id}</td>
+              <td>${r.name}</td>
+              <td>${r.date}</td>
+              <td>${r.status}</td>
+            </tr>
+          `);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

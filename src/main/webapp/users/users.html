@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Staff</title>
+  <link href="../common/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../common/css/style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container mt-5">
+    <h1 class="mb-4 text-center">Staff Management (Jakarta + Bootstrap + AJAX)</h1>
+
+    <button id="loadUsers" class="btn btn-primary mb-3">Load Staff</button>
+
+    <table class="table table-bordered" id="userTable">
+      <thead class="table-dark">
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <hr>
+    <h4 id="formTitle">Add Staff</h4>
+    <form id="userForm" class="row g-2">
+      <input type="hidden" id="userId">
+      <div class="col-md-4">
+        <input type="text" id="name" class="form-control" placeholder="Name" required>
+      </div>
+      <div class="col-md-4">
+        <input type="email" id="email" class="form-control" placeholder="Email" required>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-success" type="submit">Save</button>
+        <button id="cancelEdit" class="btn btn-secondary" type="button" style="display:none;">Cancel</button>
+      </div>
+    </form>
+
+    <div id="msg" class="mt-3"></div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="../common/bootstrap/bootstrap.bundle.min.js"></script>
+  <script>
+    if (!localStorage.getItem('token')) {
+        window.location.href = '/jakarta-api-demo/login.html';
+    }
+    const API_URL = '../api/users'; // Adjusted path for folder structure
+
+    // Load all staff
+    function loadUsers() {
+      $.get(API_URL, function(users) {
+        const tbody = $('#userTable tbody').empty();
+        users.forEach(u => {
+          tbody.append(`
+            <tr>
+              <td>${u.id}</td>
+              <td>${u.name}</td>
+              <td>${u.email}</td>
+              <td>
+                <button class="btn btn-sm btn-warning" onclick="editUser(${u.id}, '${u.name}', '${u.email}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+              </td>
+            </tr>
+          `);
+        });
+      });
+    }
+
+    $('#loadUsers').on('click', loadUsers);
+
+    // Add or Update staff
+    $('#userForm').on('submit', function(e) {
+      e.preventDefault();
+      const id = $('#userId').val();
+      const user = { name: $('#name').val(), email: $('#email').val() };
+
+      if (id) {
+        // Update
+        $.ajax({
+          url: `${API_URL}/${id}`,
+          method: 'PUT',
+          contentType: 'application/json',
+          data: JSON.stringify(user),
+          success: function() {
+            $('#msg').html('<div class="alert alert-success">Staff updated!</div>');
+            resetForm();
+            loadUsers();
+          },
+          error: function(xhr) {
+            $('#msg').html('<div class="alert alert-danger">Failed to update staff: ' + xhr.responseText + '</div>');
+          }
+        });
+      } else {
+        // Create
+        $.ajax({
+          url: API_URL,
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(user),
+          success: function() {
+            $('#msg').html('<div class="alert alert-success">Staff added!</div>');
+            resetForm();
+            loadUsers();
+          },
+          error: function(xhr) {
+            $('#msg').html('<div class="alert alert-danger">Failed to add staff: ' + xhr.responseText + '</div>');
+          }
+        });
+      }
+    });
+
+    // Edit staff
+    function editUser(id, name, email) {
+      $('#userId').val(id);
+      $('#name').val(name);
+      $('#email').val(email);
+      $('#formTitle').text('Edit Staff');
+      $('#cancelEdit').show();
+    }
+
+    $('#cancelEdit').on('click', function() {
+      resetForm();
+    });
+
+    function resetForm() {
+      $('#userId').val('');
+      $('#name').val('');
+      $('#email').val('');
+      $('#formTitle').text('Add Staff');
+      $('#cancelEdit').hide();
+    }
+
+    // Delete staff
+    function deleteUser(id) {
+      if (!confirm('Are you sure you want to delete this staff?')) return;
+      $.ajax({
+        url: `${API_URL}/${id}`,
+        method: 'DELETE',
+        success: function() {
+          $('#msg').html('<div class="alert alert-success">Staff deleted!</div>');
+          loadUsers();
+        },
+        error: function(xhr) {
+          $('#msg').html('<div class="alert alert-danger">Failed to delete staff: ' + xhr.responseText + '</div>');
+        }
+      });
+    }
+
+    // Initial load
+    $(document).ready(loadUsers);
+  </script>
+</body>
+</html>

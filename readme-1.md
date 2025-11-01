@@ -16,3 +16,7 @@ cd glassfish7/glassfish/bin
 ./asadmin stop-domain
 
 ./asadmin stop-domain domain1
+
+run this
+for build: ➜  jakarta-api-demo git:(main) ✗ mvn clean package
+deploy: bin git:(main) ✗ ./asadmin deploy --force=true ~/Desktop/coding/java/day1/jakarta-api-demo/target/jakarta-api-demo.war
