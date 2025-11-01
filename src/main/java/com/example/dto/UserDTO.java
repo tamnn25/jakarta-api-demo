@@ -5,7 +5,7 @@ public class UserDTO {
     private String name;
     private String email;
 
-    public UserDTO() {} // Default constructor for JSON
+    public UserDTO() {}
 
     public UserDTO(int id, String name, String email) {
         this.id = id;
@@ -13,7 +13,6 @@ public class UserDTO {
         this.email = email;
     }
 
-    // Getters and setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
 

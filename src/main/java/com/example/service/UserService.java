@@ -1,34 +1,31 @@
 package com.example.service;
 
+import com.example.dao.UserDao;
 import com.example.dto.UserDTO;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class UserService {
 
-    // Simulated data store
-    private static final List<UserDTO> users = new ArrayList<>();
-
-    static {
-        users.add(new UserDTO(1, "Alice", "alice@example.com"));
-        users.add(new UserDTO(2, "Bob", "bob@example.com"));
-    }
+    private final UserDao dao = new UserDao();
 
     public List<UserDTO> getAllUsers() {
-        return users;
+        return dao.getAll();
     }
 
     public UserDTO getUserById(int id) {
-        return users.stream()
-                    .filter(u -> u.getId() == id)
-                    .findFirst()
-                    .orElse(null);
+        return dao.getById(id);
     }
 
     public UserDTO addUser(UserDTO user) {
-        user.setId(users.size() + 1);
-        users.add(user);
-        return user;
+        return dao.add(user);
+    }
+
+    public boolean deleteUser(int id) {
+        return dao.delete(id);
+    }
+
+    public UserDTO updateUser(int id, UserDTO user) {
+        return dao.update(id, user);
     }
 }
