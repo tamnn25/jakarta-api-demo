@@ -1,0 +1,23 @@
+# Maven
+target/
+glassfish7/
+glassfish-7.0.25.zip
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# Java
+*.class
+*.log
+*.iml
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
